@@ -131,7 +131,7 @@ void rightShiftOperands(word32 op1, word32 op2, word32 result) {
 	}
 }
 
-void alu() {
+void aluCalculate() {
 	//clear result indices
 	for(int i = 0; i < 32; i++) {
 		setNbit32(i, 0, result);
@@ -220,6 +220,7 @@ static int convertResultToInt() {
 	return number;
 }
 
+/*
 int main(int argc, char **argv) {
 	printf("Testing in progress...\n");
 	initALU();
@@ -228,7 +229,7 @@ int main(int argc, char **argv) {
                 for (int y = -1000; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != x + y) {
                                 printf("error\n");// something is broken! Print, exit
@@ -242,7 +243,7 @@ int main(int argc, char **argv) {
                 for (int y = -1000; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != (x & y)) {
                                 printf("error\n");// something is broken! Print, exit
@@ -256,7 +257,7 @@ int main(int argc, char **argv) {
                 for (int y = -1000; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != x * y) {
                                 printf("error\n");// something is broken! Print, exit
@@ -270,7 +271,7 @@ int main(int argc, char **argv) {
 		for (int y = 0; y<1000; y++) {
 			convertToBits(x,&op1); // this is just one way to do this
 			convertToBits(y,&op2);
-			alu();
+			aluCalculate();
 			int res = convertResultToInt();
 			if (res != (y << x)) {
 				printf("error\n");// something is broken! Print, exit
@@ -284,7 +285,7 @@ int main(int argc, char **argv) {
                 for (int y = -1000; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != y - x) {
                                 printf("error\n");// something is broken! Print, exit
@@ -298,7 +299,7 @@ int main(int argc, char **argv) {
                 for (int y = -1000; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != (x | y)) {
                                 printf("error\n");// something is broken! Print, exit
@@ -312,7 +313,7 @@ int main(int argc, char **argv) {
                 for (int y = 0; y<1000; y++) {
                         convertToBits(x,&op1); // this is just one way to do this
                         convertToBits(y,&op2);
-                        alu();
+                        aluCalculate();
                         int res = convertResultToInt();
                         if (res != (y >> x)) {
                                 printf("error: %d\n", (y >> x));// something is broken! Print, exit
@@ -323,3 +324,4 @@ int main(int argc, char **argv) {
 	printf("Testing completed :)\n");
 	return 0;
 }
+*/

@@ -128,6 +128,11 @@ void loadFile(char *path) {
 		store();
 	}
 	fclose(inFile);
+
+	//reset values of address
+	for(int i = 0; i < 32; i++) {
+		setNbit32(i, 0, address);
+	}
 }
 static void testLoadFile(char *fileName) {
 	loadFile(fileName);
@@ -165,6 +170,7 @@ static void testLoadFile(char *fileName) {
 	fclose(inFile);
 }
 
+/*
 int main(int argc, char **argv) {
 	printf("Testing...\n");
 	initMemory();
@@ -213,3 +219,4 @@ int main(int argc, char **argv) {
 	printf("Testing complete!\n");
 	return 0;
 }
+*/

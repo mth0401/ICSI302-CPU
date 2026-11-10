@@ -1,7 +1,7 @@
-#ifndef ALU_H
-#define ALU_H
+#ifndef FALL2026_ALU_H
+#define FALL2026_ALU_H
 
 void initALU();
-void alu();
+void aluCalculate();
 
-#endif
+#endif //FALL2026_ALU_H
