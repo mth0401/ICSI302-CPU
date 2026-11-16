@@ -41,6 +41,12 @@ char getOpcode(word16 instruction) {
 	return currentOpcode;
 }
 
+void extend5BitImmediate(word16 instruction) {
+	if(getNbit16(0, instruction) { //negative
+		setNbit16(0, 1,/////////////////
+		for(int i = 1; i < 27; i++) {
+			
+
 void fetch() {
 	//use fetchPhase to check if we are on a new load() call or if we just need to copy nextInstruction into currentInstruction
 	if(fetchPhase == 0) {
@@ -105,10 +111,106 @@ void fetch() {
 }
 
 void decode() {
-	return;
+	switch(opcode) {
+		case 0: /* halt */
+	            	break;
+	        case 1: /* add */
+	            	break;
+	        case 2: /* and */
+	            	break;
+	        case 3: /* multiply */
+	            	break;
+	        case 4: /* leftShift */
+	            	break;
+	        case 5: /* subtract */
+	            	break;
+	        case 6: /* or */
+	            	break;
+	        case 7: /* rightShift */
+	            	break;
+	        case 8: /* syscall */
+	            	break;
+	        case 9: /* call */
+	            	break;
+	        case 10: /* return */
+	            	break;
+	        case 11: /* compare */
+	            	break;
+	        case 12: /* branch if less or equal */
+	            	break;
+	        case 13: /* branch if less than */
+			break;
+	        case 14: /* branch if greater or equal */
+	            	break;
+	        case 15: /* branch if greater than */
+	            	break;
+	        case 16: /* branch if equal */
+	            	break;
+	        case 17: /* branch if NOT equal */
+	            	break;
+	        case 18: /* load */
+	            	break;
+	        case 19: /* store */
+	        	break;
+	        case 20: /* copy */
+			if(getNbit16(5, currentInstruction)) { //immediate
+
+			}
+			else { //2R
+
+			}
+	        	break;
+	}
 }
 
+
 void execute() {
+	switch(opcode) {
+	        case 0: /* halt */
+	            	break;
+	        case 1: /* add */
+	            	break;
+	        case 2: /* and */
+	            	break;
+	        case 3: /* multiply */
+	            	break;
+	        case 4: /* leftShift */
+	            	break;
+	        case 5: /* subtract */
+	            	break;
+	        case 6: /* or */
+	            	break;
+	        case 7: /* rightShift */
+	            	break;
+	        case 8: /* syscall */
+	            	break;
+	        case 9: /* call */
+	            	break;
+	        case 10: /* return */
+	            	break;
+	        case 11: /* compare */
+	            	break;
+	        case 12: /* branch if less or equal */
+	            	break;
+	        case 13: /* branch if less than */
+	            	break;
+	        case 14: /* branch if greater or equal */
+	            	break;
+	        case 15: /* branch if greater than */
+	            	break;
+	        case 16: /* branch if equal */
+	            	break;
+	        case 17: /* branch if NOT equal */
+	            	break;
+	        case 18: /* load */
+	            	break;
+	        case 19: /* store */
+	            	break;
+	        case 20: /* copy */
+	            	break;
+	}
+
+/*
 	char currentOpcode = getOpcode(currentInstruction);
 	//test
 	printf("opcode: %d\n", currentOpcode);
@@ -117,10 +219,54 @@ void execute() {
 			halt = true;
 			break;
 	}
+*/
 }
 
 void storeCPU() {
-	return;
+	switch(opcode) {
+		case 0: /* halt */
+	            break;
+	        case 1: /* add */
+	            break;
+	        case 2: /* and */
+	            break;
+	        case 3: /* multiply */
+	            break;
+	        case 4: /* leftShift */
+	            break;
+	        case 5: /* subtract */
+	            break;
+	        case 6: /* or */
+	            break;
+	        case 7: /* rightShift */
+	            break;
+	        case 8: /* syscall */
+	            break;
+	        case 9: /* call */
+	            break;
+	        case 10: /* return */
+	            break;
+	        case 11: /* compare */
+	            break;
+	        case 12: /* branch if less or equal */
+	            break;
+	        case 13: /* branch if less than */
+	            break;
+	        case 14: /* branch if greater or equal */
+	            break;
+	        case 15: /* branch if greater than */
+	            break;
+	        case 16: /* branch if equal */
+	            break;
+	        case 17: /* branch if NOT equal */
+	            break;
+	        case 18: /* load */
+	            break;
+	        case 19: /* store */
+	            break;
+	        case 20: /* copy */
+	            break;
+	}
 }
 
 void loop() {
