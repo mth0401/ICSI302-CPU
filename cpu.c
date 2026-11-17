@@ -21,6 +21,7 @@ word32 pc;
 word16 currentInstruction;
 word16 nextInstruction;
 int fetchPhase = 0;
+word32 sourceData;
 
 void initCPU(char * path) {
 	initALU();
@@ -30,6 +31,7 @@ void initCPU(char * path) {
 	pc = create32();
 	currentInstruction = create16();
 	nextInstruction = create16();
+	sourceData = create32();
 }
 
 //used to print opcode in main
@@ -41,11 +43,41 @@ char getOpcode(word16 instruction) {
 	return currentOpcode;
 }
 
-void extend5BitImmediate(word16 instruction) {
-	if(getNbit16(0, instruction) { //negative
-		setNbit16(0, 1,/////////////////
-		for(int i = 1; i < 27; i++) {
-			
+word32 extend5BitImmediate() {
+	word32 signExtend = create32();
+	if(getNbit16(0, currentInstruction) { //negative
+		for(int i = 0; i < 27; i++) {
+			setNbit32(i, 1, signExtend);
+		}
+		for(int i = 27; i < 32; i++) {
+			setNbit32(i, getNbit32(i, currentInstruction), signExtend);
+		}
+	}
+	else { //positive
+		for(int i = 31; i > 26; i--) {
+			setNbit32(i, getNbit32(i, currentInstruction), signExtend);
+		}
+	}
+	return signExtend;
+}
+
+int getSourceRegisterNumber() {
+	char registerNumber[6];
+	for(int i = 6; i < 11; i++) {
+		registerNumber[i - 6] = getNbit32(i, currentInstruction) + '0';
+	}
+	registerNumber[5] = '\0';
+	return strtol(registerNumber, NULL, 2);
+}
+
+int getDestinationRegisterNumber() {
+        char registerNumber[6];
+        for(int i = 11; i < 16; i++) {
+                registerNumber[i - 11] = getNbit32(i, currentInstruction) + '0';
+        }
+        registerNumber[5] = '\0';
+        return strtol(registerNumber, NULL, 2);
+}
 
 void fetch() {
 	//use fetchPhase to check if we are on a new load() call or if we just need to copy nextInstruction into currentInstruction
@@ -154,7 +186,7 @@ void decode() {
 	        	break;
 	        case 20: /* copy */
 			if(getNbit16(5, currentInstruction)) { //immediate
-
+				sourceData = extend5BitImmediate();
 			}
 			else { //2R
 
