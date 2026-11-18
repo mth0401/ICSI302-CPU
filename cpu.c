@@ -4,6 +4,7 @@
 #include "alu.h"
 #include "memory.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 //alu
 extern int opcode;
@@ -21,6 +22,7 @@ word32 pc;
 word16 currentInstruction;
 word16 nextInstruction;
 int fetchPhase = 0;
+word32 registers[32];
 word32 sourceData;
 
 void initCPU(char * path) {
@@ -31,6 +33,9 @@ void initCPU(char * path) {
 	pc = create32();
 	currentInstruction = create16();
 	nextInstruction = create16();
+	for(int i = 0; i < 32; i++) {
+		registers[i] = create32();
+	}
 	sourceData = create32();
 }
 
@@ -45,17 +50,35 @@ char getOpcode(word16 instruction) {
 
 word32 extend5BitImmediate() {
 	word32 signExtend = create32();
-	if(getNbit16(0, currentInstruction) { //negative
+	if(getNbit16(6, currentInstruction)) { //negative
 		for(int i = 0; i < 27; i++) {
 			setNbit32(i, 1, signExtend);
 		}
 		for(int i = 27; i < 32; i++) {
-			setNbit32(i, getNbit32(i, currentInstruction), signExtend);
+			setNbit32(i, getNbit16(i - 21, currentInstruction), signExtend);
 		}
 	}
 	else { //positive
 		for(int i = 31; i > 26; i--) {
-			setNbit32(i, getNbit32(i, currentInstruction), signExtend);
+			setNbit32(i, getNbit16(i - 21, currentInstruction), signExtend);
+		}
+	}
+	return signExtend;
+}
+
+word32 extend11BitImmediate() {
+	word32 signExtend = create32();
+	if(getNbit16(5, currentInstruction)) { //negative
+		for(int i = 0; i < 21; i++) {
+			setNbit32(i, 1, signExtend);
+		}
+		for(int i = 21; i < 32; i++) {
+			setNbit32(i, getNbit16(i - 16, currentInstruction), signExtend);
+		}
+	}
+	else { //positive
+		for(int i = 31; i > 20; i--) {
+			setNbit32(i, getNbit16(i - 16, currentInstruction), signExtend);
 		}
 	}
 	return signExtend;
@@ -64,7 +87,7 @@ word32 extend5BitImmediate() {
 int getSourceRegisterNumber() {
 	char registerNumber[6];
 	for(int i = 6; i < 11; i++) {
-		registerNumber[i - 6] = getNbit32(i, currentInstruction) + '0';
+		registerNumber[i - 6] = getNbit16(i, currentInstruction) + '0';
 	}
 	registerNumber[5] = '\0';
 	return strtol(registerNumber, NULL, 2);
@@ -73,7 +96,7 @@ int getSourceRegisterNumber() {
 int getDestinationRegisterNumber() {
         char registerNumber[6];
         for(int i = 11; i < 16; i++) {
-                registerNumber[i - 11] = getNbit32(i, currentInstruction) + '0';
+                registerNumber[i - 11] = getNbit16(i, currentInstruction) + '0';
         }
         registerNumber[5] = '\0';
         return strtol(registerNumber, NULL, 2);
@@ -128,7 +151,7 @@ void fetch() {
 
 	}
 
-	//test
+	/* test
 	printf("PC: ");
 	for(int i = 0; i < 32; i++) {
 		printf("%d", getNbit32(i, pc));
@@ -140,27 +163,86 @@ void fetch() {
 		printf("%d", currentInstruction[i]);
 	}
 	printf("\n");
+	*/
 }
 
 void decode() {
+	opcode = getOpcode(currentInstruction);
 	switch(opcode) {
 		case 0: /* halt */
 	            	break;
 	        case 1: /* add */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 2: /* and */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 3: /* multiply */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 4: /* leftShift */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 5: /* subtract */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 6: /* or */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 7: /* rightShift */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 8: /* syscall */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 9: /* call */
 	            	break;
@@ -189,7 +271,7 @@ void decode() {
 				sourceData = extend5BitImmediate();
 			}
 			else { //2R
-
+				sourceData = registers[getSourceRegisterNumber()];
 			}
 	        	break;
 	}
@@ -199,8 +281,14 @@ void decode() {
 void execute() {
 	switch(opcode) {
 	        case 0: /* halt */
+			halt = true;
 	            	break;
 	        case 1: /* add */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 2: /* and */
 	            	break;
@@ -215,6 +303,11 @@ void execute() {
 	        case 7: /* rightShift */
 	            	break;
 	        case 8: /* syscall */
+			int registerNumber = strtol(toString32(sourceData), NULL, 2);
+			int registerValue = strtol(toString32(registers[registerNumber]), NULL, 2);
+                        if(registerNumber < 32) {
+                                printf("Value in register %d: %d\n", registerNumber, registerValue);
+                        }
 	            	break;
 	        case 9: /* call */
 	            	break;
@@ -241,63 +334,58 @@ void execute() {
 	        case 20: /* copy */
 	            	break;
 	}
-
-/*
-	char currentOpcode = getOpcode(currentInstruction);
-	//test
-	printf("opcode: %d\n", currentOpcode);
-	switch (currentOpcode) {
-		case 0:
-			halt = true;
-			break;
-	}
-*/
 }
 
 void storeCPU() {
 	switch(opcode) {
 		case 0: /* halt */
-	            break;
+			break;
 	        case 1: /* add */
-	            break;
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
+	            	break;
 	        case 2: /* and */
-	            break;
+	            	break;
 	        case 3: /* multiply */
-	            break;
+	            	break;
 	        case 4: /* leftShift */
-	            break;
+	            	break;
 	        case 5: /* subtract */
-	            break;
+	            	break;
 	        case 6: /* or */
-	            break;
+	            	break;
 	        case 7: /* rightShift */
-	            break;
+	            	break;
 	        case 8: /* syscall */
-	            break;
+	            	break;
 	        case 9: /* call */
-	            break;
+	            	break;
 	        case 10: /* return */
-	            break;
+	            	break;
 	        case 11: /* compare */
-	            break;
+	            	break;
 	        case 12: /* branch if less or equal */
-	            break;
+	           	 break;
 	        case 13: /* branch if less than */
-	            break;
+	            	break;
 	        case 14: /* branch if greater or equal */
-	            break;
+	            	break;
 	        case 15: /* branch if greater than */
-	            break;
+	            	break;
 	        case 16: /* branch if equal */
-	            break;
+	            	break;
 	        case 17: /* branch if NOT equal */
-	            break;
+	            	break;
 	        case 18: /* load */
-	            break;
+	            	break;
 	        case 19: /* store */
-	            break;
+	            	break;
 	        case 20: /* copy */
-	            break;
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), registers[getDestinationRegisterNumber()]);
+			}
+	            	break;
 	}
 }
 
