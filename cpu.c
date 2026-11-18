@@ -48,6 +48,7 @@ char getOpcode(word16 instruction) {
 	return currentOpcode;
 }
 
+//used to make immediate value compatible with ALU, Registers
 word32 extend5BitImmediate() {
 	word32 signExtend = create32();
 	if(getNbit16(6, currentInstruction)) { //negative
@@ -66,6 +67,7 @@ word32 extend5BitImmediate() {
 	return signExtend;
 }
 
+//used to make immediate value compatible with ALU, Registers
 word32 extend11BitImmediate() {
 	word32 signExtend = create32();
 	if(getNbit16(5, currentInstruction)) { //negative
@@ -84,6 +86,7 @@ word32 extend11BitImmediate() {
 	return signExtend;
 }
 
+//used to access registers
 int getSourceRegisterNumber() {
 	char registerNumber[6];
 	for(int i = 6; i < 11; i++) {
@@ -93,6 +96,7 @@ int getSourceRegisterNumber() {
 	return strtol(registerNumber, NULL, 2);
 }
 
+//used to access registers
 int getDestinationRegisterNumber() {
         char registerNumber[6];
         for(int i = 11; i < 16; i++) {
@@ -150,20 +154,6 @@ void fetch() {
 		setNbit32(i, getNbit32(i, result), pc);
 
 	}
-
-	/* test
-	printf("PC: ");
-	for(int i = 0; i < 32; i++) {
-		printf("%d", getNbit32(i, pc));
-	}
-	printf("\n");
-
-	printf("current instruction: ");
-	for(int i = 0; i < 16; i++) {
-		printf("%d", currentInstruction[i]);
-	}
-	printf("\n");
-	*/
 }
 
 void decode() {
@@ -291,16 +281,46 @@ void execute() {
 			aluCalculate();
 	            	break;
 	        case 2: /* and */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 3: /* multiply */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 4: /* leftShift */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 5: /* subtract */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 6: /* or */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 7: /* rightShift */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]) , op2);
+			}
+			aluCalculate();
 	            	break;
 	        case 8: /* syscall */
 			int registerNumber = strtol(toString32(sourceData), NULL, 2);
@@ -346,16 +366,34 @@ void storeCPU() {
 			}
 	            	break;
 	        case 2: /* and */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 3: /* multiply */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 4: /* leftShift */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 5: /* subtract */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 6: /* or */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 7: /* rightShift */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 8: /* syscall */
 	            	break;
