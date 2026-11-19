@@ -34,7 +34,7 @@ void initCPU(char * path) {
 	currentInstruction = create16();
 	nextInstruction = create16();
 	for(int i = 0; i < 32; i++) {
-		registers[i] = create32();
+		setNbit32(i, create32(), registers);
 	}
 	sourceData = create32();
 }
