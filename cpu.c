@@ -253,8 +253,19 @@ void decode() {
 	        case 17: /* branch if NOT equal */
 	            	break;
 	        case 18: /* load */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 19: /* store */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+			}
 	        	break;
 	        case 20: /* copy */
 			if(getNbit16(5, currentInstruction)) { //immediate
@@ -324,10 +335,33 @@ void execute() {
 	            	break;
 	        case 8: /* syscall */
 			int registerNumber = strtol(toString32(sourceData), NULL, 2);
-			int registerValue = strtol(toString32(registers[registerNumber]), NULL, 2);
                         if(registerNumber < 32) {
+				int registerValue = strtol(toString32(registers[registerNumber]), NULL, 2);
                                 printf("Value in register %d: %d\n", registerNumber, registerValue);
                         }
+			else {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, 0, address);
+					setNbit32(i, 0, op1);
+				}
+				setNbit32(31, 1, op1);
+
+				for(int i = 0; i < 1024; i++) {
+					load();
+					for(int j = 0; j < 32; j++) {
+						printf("%d", getNbit32(j, data));
+					}
+					printf("\n");
+					for(int j = 0; j < 32; j++) {
+						setNbit32(j, getNbit32(j, address), op2);
+					}
+					opcode = 1;
+					aluCalculate();
+					for(int j = 0; j < 32; j++) {
+						setNbit32(j, getNbit32(j, result), address);
+					}
+				}
+			}
 	            	break;
 	        case 9: /* call */
 	            	break;
@@ -348,8 +382,30 @@ void execute() {
 	        case 17: /* branch if NOT equal */
 	            	break;
 	        case 18: /* load */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]), op2);
+				}
+				aluCalculate();
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), address);
+				}
+				load();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), address);
+				}
+				load();
+			}
 	            	break;
 	        case 19: /* store */
+			for(int i = 0; i < 32; i ++) {
+				setNbit32(i, getNbit32(i, sourceData), data);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]), address);
+			}
+			store();
 	            	break;
 	        case 20: /* copy */
 	            	break;
@@ -416,6 +472,9 @@ void storeCPU() {
 	        case 17: /* branch if NOT equal */
 	            	break;
 	        case 18: /* load */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, data), registers[getDestinationRegisterNumber()]);
+			}
 	            	break;
 	        case 19: /* store */
 	            	break;
