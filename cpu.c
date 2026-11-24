@@ -24,6 +24,8 @@ word16 nextInstruction;
 int fetchPhase = 0;
 word32 registers[32];
 word32 sourceData;
+bit lessThanBit;
+bit equalsBit;
 
 void initCPU(char * path) {
 	initALU();
@@ -34,9 +36,11 @@ void initCPU(char * path) {
 	currentInstruction = create16();
 	nextInstruction = create16();
 	for(int i = 0; i < 32; i++) {
-		setNbit32(i, create32(), registers);
+		registers[i] = create32();
 	}
 	sourceData = create32();
+	lessThanBit = 0;
+	equalsBit = 0;
 }
 
 //used to print opcode in main
@@ -158,6 +162,8 @@ void fetch() {
 
 void decode() {
 	opcode = getOpcode(currentInstruction);
+	lessThanBit = 0;
+	equalsBit = 0;
 	switch(opcode) {
 		case 0: /* halt */
 	            	break;
@@ -239,6 +245,14 @@ void decode() {
 	        case 10: /* return */
 	            	break;
 	        case 11: /* compare */
+			if(getNbit16(5, currentInstruction)) { //immediate
+				sourceData = extend5BitImmediate();
+			}
+			else { //2R
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
+			}
 	            	break;
 	        case 12: /* branch if less or equal */
 	            	break;
@@ -368,6 +382,27 @@ void execute() {
 	        case 10: /* return */
 	            	break;
 	        case 11: /* compare */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, registers[getDestinationRegisterNumber()]), op2);
+			}
+			opcode = 5;
+			aluCalculate();
+
+			word32 zeroWord = create32();
+			if(getNbit32(0, result)) {
+				lessThanBit = 1;
+			}
+			else if(equals32(result, zeroWord)) {
+				equalsBit = 1;
+			}
+
+			//test
+			printf("less than? %d\n", lessThanBit);
+			printf("equals? %d\n\n", equalsBit);
+
+			opcode = 11;
+			free(zeroWord);
 	            	break;
 	        case 12: /* branch if less or equal */
 	            	break;

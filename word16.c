@@ -35,6 +35,16 @@ bit getNbit16(int index, word16 array) {
 }
 
 //Uses getN/setN so direct access is not used outside of those functions
+bit equals16(word16 x, word16 y) {
+	for(int i = 0; i < 16; i++) {
+		if(!equals(getNbit16(i, x), getNbit16(i, y))) {
+			return false;
+		}
+	}
+	return true;
+}
+
+//Uses getN/setN so direct access is not used outside of those functions
 void and16(word16 x, word16 y, word16 result) {
 	for(int i = 0; i < 16; i++) {
 		bit xValue = getNbit16(i, x);
@@ -75,6 +85,7 @@ void not16(word16 x, word16 result) {
 		setNbit16(i, negatedValue, result);
 	}
 }
+
 
 //Allocates 17 chars because 16 are needed for word16 and 17th is for the null terminator
 //of a C string

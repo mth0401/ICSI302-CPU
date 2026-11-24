@@ -35,6 +35,16 @@ bit getNbit32(int index, word32 array) {
 }
 
 //Uses getN/setN so direct access is not used outside of those functions
+bit equals32(word32 x, word32 y) {
+        for(int i = 0; i < 32; i++) {
+                if(!equals(getNbit32(i, x), getNbit32(i, y))) {
+                        return false;
+                }
+        }
+        return true;
+}
+
+//Uses getN/setN so direct access is not used outside of those functions
 void and32(word32 x, word32 y, word32 result) {
         for(int i = 0; i < 32; i++) {
                 bit xValue = getNbit32(i, x);
