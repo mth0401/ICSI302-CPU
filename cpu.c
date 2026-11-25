@@ -38,7 +38,6 @@ void initCPU(char * path) {
 	for(int i = 0; i < 32; i++) {
 		registers[i] = create32();
 	}
-	sourceData = create32();
 	lessThanBit = 0;
 	equalsBit = 0;
 }
@@ -90,6 +89,22 @@ word32 extend11BitImmediate() {
 	return signExtend;
 }
 
+bool shouldBranch() {
+	switch(opcode) {
+		case 12: // ble //
+			return or(lessThanBit, equalsBit);
+		case 13:// blt //
+			return lessThanBit;
+		case 14: // bge //
+			return or(not(lessThanBit), equalsBit);
+		case 15: // bgt //
+			return and(not(lessThanBit), not(equalsBit));
+		case 16: // beq //
+			return equalsBit;
+		case 17: // bne //
+			return not(equalsBit);
+	}
+}
 //used to access registers
 int getSourceRegisterNumber() {
 	char registerNumber[6];
@@ -162,8 +177,6 @@ void fetch() {
 
 void decode() {
 	opcode = getOpcode(currentInstruction);
-	lessThanBit = 0;
-	equalsBit = 0;
 	switch(opcode) {
 		case 0: /* halt */
 	            	break;
@@ -245,6 +258,9 @@ void decode() {
 	        case 10: /* return */
 	            	break;
 	        case 11: /* compare */
+			lessThanBit = 0;
+			equalsBit = 0;
+
 			if(getNbit16(5, currentInstruction)) { //immediate
 				sourceData = extend5BitImmediate();
 			}
@@ -255,16 +271,22 @@ void decode() {
 			}
 	            	break;
 	        case 12: /* branch if less or equal */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 13: /* branch if less than */
+			sourceData = extend11BitImmediate();
 			break;
 	        case 14: /* branch if greater or equal */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 15: /* branch if greater than */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 16: /* branch if equal */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 17: /* branch if NOT equal */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 18: /* load */
 			if(getNbit16(5, currentInstruction)) { //immediate
@@ -396,15 +418,18 @@ void execute() {
 			else if(equals32(result, zeroWord)) {
 				equalsBit = 1;
 			}
-
-			//test
-			printf("less than? %d\n", lessThanBit);
-			printf("equals? %d\n\n", equalsBit);
-
-			opcode = 11;
 			free(zeroWord);
 	            	break;
 	        case 12: /* branch if less or equal */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 13: /* branch if less than */
 	            	break;
@@ -495,6 +520,9 @@ void storeCPU() {
 	        case 11: /* compare */
 	            	break;
 	        case 12: /* branch if less or equal */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), pc);
+			}
 	           	 break;
 	        case 13: /* branch if less than */
 	            	break;
