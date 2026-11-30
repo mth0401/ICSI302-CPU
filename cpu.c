@@ -89,6 +89,7 @@ word32 extend11BitImmediate() {
 	return signExtend;
 }
 
+//used to check if branch should be taken
 bool shouldBranch() {
 	switch(opcode) {
 		case 12: // ble //
@@ -378,13 +379,14 @@ void execute() {
 				int registerValue = strtol(toString32(registers[registerNumber]), NULL, 2);
                                 printf("Value in register %d: %d\n", registerNumber, registerValue);
                         }
-			else {
+			else { // syscall 32
 				for(int i = 0; i < 32; i++) {
 					setNbit32(i, 0, address);
 					setNbit32(i, 0, op1);
 				}
 				setNbit32(31, 1, op1);
 
+				//memory is 1024 word32's, we need to visit all of them
 				for(int i = 0; i < 1024; i++) {
 					load();
 					for(int j = 0; j < 32; j++) {
@@ -396,6 +398,7 @@ void execute() {
 					}
 					opcode = 1;
 					aluCalculate();
+					opcode = getOpcode(currentInstruction);
 					for(int j = 0; j < 32; j++) {
 						setNbit32(j, getNbit32(j, result), address);
 					}
@@ -415,6 +418,7 @@ void execute() {
 			aluCalculate();
 			opcode = getOpcode(currentInstruction);
 
+			//initialize a word32 which sets all entries to 0 in that array, so we can compare the result of A-B = 0
 			word32 zeroWord = create32();
 			if(getNbit32(0, result)) {
 				lessThanBit = 1;
@@ -424,6 +428,10 @@ void execute() {
 			}
 			free(zeroWord);
 	            	break;
+		/* BRANCHING
+		* set fetchPhase to 0 so we dont have to move nextInstruction to currentInstruction
+		* then add the immediate to pc and set opcode back to currentInstruction opcode to continue loop correctly
+		*/
 	        case 12: /* branch if less or equal */
 			if(shouldBranch()) {
 				fetchPhase = 0;
@@ -437,14 +445,64 @@ void execute() {
 			}
 	            	break;
 	        case 13: /* branch if less than */
+			if(shouldBranch()) {
+				fetchPhase = 0;
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 14: /* branch if greater or equal */
+			if(shouldBranch()) {
+				fetchPhase = 0;
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 15: /* branch if greater than */
+			if(shouldBranch()) {
+				fetchPhase = 0;
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 16: /* branch if equal */
+			if(shouldBranch()) {
+				fetchPhase = 0;
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 17: /* branch if NOT equal */
+			if(shouldBranch()) {
+				fetchPhase = 0;
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, sourceData), op1);
+					setNbit32(i, getNbit32(i, pc), op2);
+				}
+				opcode = 1;
+				aluCalculate();
+				opcode = getOpcode(currentInstruction);
+			}
 	            	break;
 	        case 18: /* load */
 			if(getNbit16(5, currentInstruction)) { //immediate
@@ -525,19 +583,46 @@ void storeCPU() {
 	        case 11: /* compare */
 	            	break;
 	        case 12: /* branch if less or equal */
-			for(int i = 0; i < 32; i++) {
-				setNbit32(i, getNbit32(i, result), pc);
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
 			}
 	           	 break;
 	        case 13: /* branch if less than */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
+			}
 	            	break;
 	        case 14: /* branch if greater or equal */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
+			}
 	            	break;
 	        case 15: /* branch if greater than */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
+			}
 	            	break;
 	        case 16: /* branch if equal */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
+			}
 	            	break;
 	        case 17: /* branch if NOT equal */
+			if(shouldBranch()) {
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, result), pc);
+				}
+			}
 	            	break;
 	        case 18: /* load */
 			for(int i = 0; i < 32; i++) {
