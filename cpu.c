@@ -105,6 +105,7 @@ bool shouldBranch() {
 			return not(equalsBit);
 	}
 }
+
 //used to access registers
 int getSourceRegisterNumber() {
 	char registerNumber[6];
@@ -308,7 +309,9 @@ void decode() {
 				sourceData = extend5BitImmediate();
 			}
 			else { //2R
-				sourceData = registers[getSourceRegisterNumber()];
+				for(int i = 0; i < 32; i++) {
+					setNbit32(i, getNbit32(i, registers[getSourceRegisterNumber()]), sourceData);
+				}
 			}
 	        	break;
 	}
@@ -410,6 +413,7 @@ void execute() {
 			}
 			opcode = 5;
 			aluCalculate();
+			opcode = getOpcode(currentInstruction);
 
 			word32 zeroWord = create32();
 			if(getNbit32(0, result)) {
@@ -422,6 +426,7 @@ void execute() {
 	            	break;
 	        case 12: /* branch if less or equal */
 			if(shouldBranch()) {
+				fetchPhase = 0;
 				for(int i = 0; i < 32; i++) {
 					setNbit32(i, getNbit32(i, sourceData), op1);
 					setNbit32(i, getNbit32(i, pc), op2);
