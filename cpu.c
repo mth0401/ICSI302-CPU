@@ -23,6 +23,8 @@ word16 currentInstruction;
 word16 nextInstruction;
 int fetchPhase = 0;
 word32 registers[32];
+word32 stack[50];
+int stackTop;
 word32 sourceData;
 bit lessThanBit;
 bit equalsBit;
@@ -38,6 +40,10 @@ void initCPU(char * path) {
 	for(int i = 0; i < 32; i++) {
 		registers[i] = create32();
 	}
+	for(int i = 0; i < 50; i++) {
+		stack[i] = create32();
+	}
+	stackTop = -1;
 	lessThanBit = 0;
 	equalsBit = 0;
 }
@@ -256,6 +262,7 @@ void decode() {
 			sourceData = extend11BitImmediate();
 	            	break;
 	        case 9: /* call */
+			sourceData = extend11BitImmediate();
 	            	break;
 	        case 10: /* return */
 	            	break;
@@ -406,6 +413,29 @@ void execute() {
 			}
 	            	break;
 	        case 9: /* call */
+			if(stackTop == 49) {
+				printf("Stack is full!\n");
+				halt = 1;
+				break;
+			}
+
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, 0, op1);
+				setNbit32(i, getNbit32(i, address), op2);
+			}
+			setNbit32(31, 1, op1);
+			opcode = 1;
+			aluCalculate();
+			stackTop++;
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), stack[stackTop]);
+			}
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, sourceData), op1);
+				setNbit32(i, getNbit32(i, pc), op2);
+			}
+			aluCalculate();
+			opcode = getOpcode(currentInstruction);
 	            	break;
 	        case 10: /* return */
 	            	break;
@@ -577,8 +607,35 @@ void storeCPU() {
 	        case 8: /* syscall */
 	            	break;
 	        case 9: /* call */
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), pc);
+			}
+			fetchPhase = 0;
 	            	break;
 	        case 10: /* return */
+			if(stackTop == -1) {
+				printf("Stack is empty!\n");
+				halt = 1;
+				break;
+			}
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, stack[stackTop]), pc);
+				setNbit32(i, 0, stack[stackTop]);
+			}
+			stackTop--;
+
+			opcode = 4;
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, 0, op1);
+				setNbit32(i, getNbit32(i, pc), op2);
+			}
+			setNbit32(31, 1, op1);
+			aluCalculate();
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), pc);
+			}
+
+			fetchPhase = 0;
 	            	break;
 	        case 11: /* compare */
 	            	break;
