@@ -159,6 +159,14 @@ void fetch() {
 		getTopHalf(data, nextInstruction);
 
 		fetchPhase++;
+		/* a branch/call/return can land on the second instruction in a word so run the top half
+		* leave fetchPhase = 0 so the next fetch loads a new word */
+		if(getNbit32(31, pc)) {
+			for(int i = 0; i < 16; i++) {
+				setNbit16(i, getNbit16(i, nextInstruction), currentInstruction);
+			}
+			fetchPhase = 0;
+		}
 	}
 	else {
 		for(int i = 0; i < 16; i++) {
@@ -418,7 +426,17 @@ void execute() {
 				halt = 1;
 				break;
 			}
-
+			//pc gets +1 in fetch, so call's own address is pc -1
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, 0, op1);
+				setNbit32(i, getNbit32(i, pc), op2);
+			}
+			setNbit32(31, 1, op1);
+			opcode = 5;
+			aluCalculate();
+			for(int i = 0; i < 32; i++) {
+				setNbit32(i, getNbit32(i, result), address);
+			}
 			for(int i = 0; i < 32; i++) {
 				setNbit32(i, 0, op1);
 				setNbit32(i, getNbit32(i, address), op2);
@@ -435,7 +453,7 @@ void execute() {
 				setNbit32(i, getNbit32(i, pc), op2);
 			}
 			aluCalculate();
-			opcode = getOpcode(currentInstruction);
+			opcode = getOpcode(currentInstruction); //restore instruction opcode
 	            	break;
 	        case 10: /* return */
 	            	break;
@@ -610,7 +628,7 @@ void storeCPU() {
 			for(int i = 0; i < 32; i++) {
 				setNbit32(i, getNbit32(i, result), pc);
 			}
-			fetchPhase = 0;
+			fetchPhase = 0; //the next fetch has to load the targets word, not the old top half
 	            	break;
 	        case 10: /* return */
 			if(stackTop == -1) {
@@ -623,18 +641,6 @@ void storeCPU() {
 				setNbit32(i, 0, stack[stackTop]);
 			}
 			stackTop--;
-
-			opcode = 4;
-			for(int i = 0; i < 32; i++) {
-				setNbit32(i, 0, op1);
-				setNbit32(i, getNbit32(i, pc), op2);
-			}
-			setNbit32(31, 1, op1);
-			aluCalculate();
-			for(int i = 0; i < 32; i++) {
-				setNbit32(i, getNbit32(i, result), pc);
-			}
-
 			fetchPhase = 0;
 	            	break;
 	        case 11: /* compare */
