@@ -43,6 +43,7 @@ void initCPU(char * path) {
 	for(int i = 0; i < 50; i++) {
 		stack[i] = create32();
 	}
+	sourceData = create32();
 	stackTop = -1;
 	lessThanBit = 0;
 	equalsBit = 0;
@@ -110,6 +111,8 @@ bool shouldBranch() {
 			return equalsBit;
 		case 17: // bne //
 			return not(equalsBit);
+		default:
+			return false;
 	}
 }
 
@@ -465,16 +468,6 @@ void execute() {
 			opcode = 5;
 			aluCalculate();
 			opcode = getOpcode(currentInstruction);
-
-			//initialize a word32 which sets all entries to 0 in that array, so we can compare the result of A-B = 0
-			word32 zeroWord = create32();
-			if(getNbit32(0, result)) {
-				lessThanBit = 1;
-			}
-			else if(equals32(result, zeroWord)) {
-				equalsBit = 1;
-			}
-			free(zeroWord);
 	            	break;
 		/* BRANCHING
 		* set fetchPhase to 0 so we dont have to move nextInstruction to currentInstruction
@@ -644,6 +637,15 @@ void storeCPU() {
 			fetchPhase = 0;
 	            	break;
 	        case 11: /* compare */
+			//initialize a word32 which sets all entries to 0 in that array, so we can compare the result of A-B = 0
+			word32 zeroWord = create32();
+			if(getNbit32(0, result)) {
+				lessThanBit = 1;
+			}
+			else if(equals32(result, zeroWord)) {
+				equalsBit = 1;
+			}
+			free(zeroWord);
 	            	break;
 	        case 12: /* branch if less or equal */
 			if(shouldBranch()) {
